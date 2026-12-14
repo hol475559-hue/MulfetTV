@@ -1,0 +1,121 @@
+name: Mulfet TV iOS IPA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/ios-ipa.yml"
+  workflow_dispatch:
+    inputs:
+      release_build:
+        description: Build the Release configuration (off = Debug)
+        type: boolean
+        default: true
+      runner:
+        description: GitHub-hosted macOS runner label
+        type: string
+        default: macos-26
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mulfet-ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner || 'macos-26' }}
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
+        working-directory: mobile
+    env:
+      GRADLE_OPTS: -Dfile.encoding=UTF-8
+      IOS_CONFIGURATION: ${{ (github.event_name != 'workflow_dispatch' || inputs.release_build) && 'Release' || 'Debug' }}
+      KOTLIN_DAEMON_JVMARGS: -Xmx1536M
+      NUVIO_GRADLE_JVMARGS: -Xmx2048M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=768M
+      NUVIO_KOTLIN_NATIVE_JVMARGS: -Xmx4096M
+      MPVKIT_REVISION: da4b7da256a5d67dee74f576762ceb9067fc7a71
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: mulfet-konan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mobile/gradle/libs.versions.toml') }}
+
+      - name: Select newest stable Xcode
+        run: |
+          xcode="$(ls -d /Applications/Xcode_[0-9]*.app 2>/dev/null | grep -viE 'beta|release_candidate|_rc' | sort -V | tail -1)"
+          if [ -n "$xcode" ]; then
+            echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+            export DEVELOPER_DIR="$xcode/Contents/Developer"
+          fi
+          ls -d /Applications/Xcode*.app || true
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - uses: actions/cache@v4
+        with:
+          path: nuvio-engine/platform/apple/NuvioEngine.xcframework
+          key: mulfet-nuvio-engine-apple-${{ hashFiles('mobile/scripts/prepare-ios-dependencies.sh') }}
+
+      - name: Prepare pinned playback dependencies
+        run: |
+          rm -rf MPVKit
+          git init --quiet MPVKit
+          git -C MPVKit fetch --depth=1 https://github.com/NuvioMedia/MPVKit.git "$MPVKIT_REVISION"
+          git -C MPVKit checkout --quiet --detach FETCH_HEAD
+          test "$(git -C MPVKit rev-parse HEAD)" = "$MPVKIT_REVISION"
+          ./scripts/prepare-ios-dependencies.sh
+
+      - name: Prepare runtime properties
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          umask 077
+          : > local.properties
+          if [ -n "$TMDB_API_KEY" ]; then
+            printf 'TMDB_API_KEY=%s\n' "$TMDB_API_KEY" > local.properties
+          else
+            echo '::warning::TMDB_API_KEY secret is not set: the player falls back to IMDb-only servers.'
+          fi
+
+      - name: Build and verify unsigned iPhone IPA
+        run: |
+          ./scripts/build-ios-ipa.sh
+          ipa="$(find build/ios-ipa -maxdepth 1 -type f -name "*-full-$(echo "$IOS_CONFIGURATION" | tr '[:upper:]' '[:lower:]').ipa" -print -quit)"
+          test -n "$ipa"
+          unzip -tq "$ipa"
+          plist="$(mktemp)"
+          unzip -p "$ipa" Payload/Nuvio.app/Info.plist > "$plist"
+          bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")"
+          echo "Bundle id: $bundle_id"
+          case "$bundle_id" in com.mulfet.tv|com.mulfet.tv.debug) ;; *) echo "Unexpected bundle id"; exit 1 ;; esac
+          rm -f "$plist"
+          mv "$ipa" build/ios-ipa/MulfetTV.ipa
+          shasum -a 256 build/ios-ipa/MulfetTV.ipa
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MulfetTV-iOS-IPA
+          path: mobile/build/ios-ipa/MulfetTV.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove temporary runtime properties
+        if: ${{ always() }}
+        run: rm -f local.properties

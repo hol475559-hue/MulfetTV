@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 10.10: «What&apos;s new», texts of the TV (the items the phone also has). -->
+    <string name="notflix_tv_whats_new_title">Novidades do Mulfet TV</string>
+    <string name="notflix_tv_whats_new_version">Versão %1$s</string>
+    <string name="notflix_tv_whats_new_ack">Entendi</string>
+    <string-array name="notflix_tv_whats_new_items">
+        <item>Ajuda contextual (i) nas Definições: toca no ícone de informação de qualquer opção para ver o que faz.</item>
+        <item>Contagem decrescente de «Próximo episódio» ao estilo Netflix: arranca logo com barra de 5 s enquanto procura fonte em paralelo e salta ao tocar.</item>
+        <item>Deteção inteligente de créditos finais com base em capítulos, fim de diálogo nas legendas e duração.</item>
+        <item>Pesquisa direta ao colar uma ligação IMDb ou um ID tt...</item>
+        <item>Os pósteres personalizados (BetterPoster, RPDB) aplicam-se agora também em «Para ti», «Top 10» e «A minha lista».</item>
+        <item>Otimização e acabamento: «Saltar outro» deixa de se sobrepor a «Próximo episódio» e menos trabalho em segundo plano na reprodução.</item>
+    </string-array>
+</resources>

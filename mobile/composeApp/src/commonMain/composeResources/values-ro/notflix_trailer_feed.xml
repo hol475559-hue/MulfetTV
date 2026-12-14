@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notflix_nav_trailers">Trailere</string>
+    <string name="notflix_show_trailer_feed_title">Afișează fila Trailere</string>
+    <string name="notflix_show_trailer_feed_desc">Derulează trailerele titlurilor populare, din bara de jos</string>
+    <string name="notflix_trailers_empty">Nu există trailere acum. Încearcă mai târziu.</string>
+    <string name="notflix_trailers_sound_on">Sunet</string>
+    <string name="notflix_trailers_sound_off">Fără sunet</string>
+    <string name="notflix_floating_nav_bar_title">Bară de navigare plutitoare</string>
+    <string name="notflix_floating_nav_bar_desc">Bară de sticlă translucidă și plutitoare în partea de jos, în stil Netflix</string>
+</resources>

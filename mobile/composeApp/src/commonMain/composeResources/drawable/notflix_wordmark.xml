@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mulfet TV wordmark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="94.08dp" android:height="24dp"
+    android:viewportWidth="784" android:viewportHeight="200">
+    <path android:fillColor="#FF8B5CF6" android:pathData="M0,200L0,0L34,0L70,96L106,0L140,0L140,200L106,200L106,72L82,140L58,140L34,72L34,200Z"/>
+    <path android:fillColor="#FF8B5CF6" android:pathData="M164,0L198,0L198,166L242,166L242,0L276,0L276,200L164,200Z"/>
+    <path android:fillColor="#FF8B5CF6" android:pathData="M300,0L334,0L334,166L400,166L400,200L300,200Z"/>
+    <path android:fillColor="#FF8B5CF6" android:pathData="M424,0L524,0L524,34L458,34L458,84L512,84L512,118L458,118L458,200L424,200Z"/>
+    <path android:fillColor="#FF8B5CF6" android:pathData="M548,0L648,0L648,34L582,34L582,83L636,83L636,117L582,117L582,166L648,166L648,200L548,200Z"/>
+    <path android:fillColor="#FF8B5CF6" android:pathData="M672,0L784,0L784,34L745,34L745,200L711,200L711,34L672,34Z"/>
+</vector>

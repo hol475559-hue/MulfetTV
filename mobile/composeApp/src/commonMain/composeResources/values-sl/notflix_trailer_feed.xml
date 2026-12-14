@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notflix_nav_trailers">Napovedniki</string>
+    <string name="notflix_show_trailer_feed_title">Pokaži zavihek Napovedniki</string>
+    <string name="notflix_show_trailer_feed_desc">Podrsajte skozi napovednike priljubljenih naslovov v spodnji vrstici</string>
+    <string name="notflix_trailers_empty">Trenutno ni napovednikov. Poskusite pozneje.</string>
+    <string name="notflix_trailers_sound_on">Zvok</string>
+    <string name="notflix_trailers_sound_off">Utišano</string>
+    <string name="notflix_floating_nav_bar_title">Plavajoča navigacijska vrstica</string>
+    <string name="notflix_floating_nav_bar_desc">Prosojna plavajoča steklena vrstica na dnu, v slogu Netflixa</string>
+</resources>
